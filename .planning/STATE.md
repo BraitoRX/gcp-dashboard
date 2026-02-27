@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-02-27T07:50:38.195Z"
+last_updated: "2026-02-27T07:55:13Z"
 progress:
   total_phases: 2
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 8
+  completed_plans: 9
 ---
 
 # STATE: GCP Dashboard Project
@@ -26,27 +26,14 @@ progress:
 Authenticated users can view and control their real GCP VM instances through an intuitive dashboard interface — a simplified alternative to the complex GCP Console.
 
 ### Current Focus
-Phase 1: Backend OAuth Foundation
-
-### Total v1 Requirements
-15 requirements across 3 categories (Auth, VM Management, Operations)
-
-### Architecture Pattern
-Backend-for-Frontend (BFF) — Express backend proxies all GCP API calls, OAuth tokens never reach browser
-
----
-
-## Current Position
-
-### Active Phase
-Phase 1: Backend OAuth Foundation
+Phase 2: Session & Token Management - COMPLETE
 
 ### Active Plan
-Plan 1.1: Initialize Backend Structure (COMPLETE)
-Plan 1.2: OAuth2 Client Configuration (COMPLETE)
-Plan 1.3: Create Login Endpoint (COMPLETE)
-Plan 1.4: Implement OAuth Callback Handler (COMPLETE)
-Plan 1.5: Create Logout Endpoint (NEXT)
+Plan 02-01: Configure Session Storage (COMPLETE)
+Plan 02-02: Implement Token Refresh System (COMPLETE)
+Plan 02-03: Add GCP Project Selection Feature (COMPLETE)
+
+Phase 2 complete - ready for Phase 3: GCP Compute API Integration
 
 ### Current Status
 🟢 **In Progress** — Plans 1.1, 1.2, 1.3 & 1.4 complete, OAuth callback handler ready
@@ -55,13 +42,13 @@ Plan 1.5: Create Logout Endpoint (NEXT)
 
 #### Overall Progress
 ```
-[░░░░░░░░░░░░░░░░░░] 13%
-2 of 15 v1 requirements complete
-0 of 4 phases complete
+[████████████░░░░░░] 33%
+5 of 15 v1 requirements complete
+1 of 4 phases complete
 ```
 
 #### By Category
-- **Authentication:** 2/5 (40%) — AUTH-01, AUTH-02 complete
+- **Authentication:** 5/5 (100%) — AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05 complete
 - **VM Management:** 0/7 (0%)
 - **Operations:** 0/3 (0%)
 
@@ -71,8 +58,8 @@ Plan 1.5: Create Logout Endpoint (NEXT)
 
 | Phase | Goal | Requirements | Plans | Status |
 |-------|------|--------------|-------|--------|
-| 1 | Backend OAuth Foundation | 2 | 3/6 | 🟡 In Progress (1.1, 1.2, 1.3 & 1.4 complete) |
-| 2 | Session & Token Management | 3 | 0/2 | 🔴 Not started |
+| 1 | Backend OAuth Foundation | 2 | 6/6 | 🟢 Complete |
+| 2 | Session & Token Management | 3 | 3/3 | 🟢 Complete (02-01, 02-02, 02-03 done) |
 | 3 | GCP Compute API Integration | 7 | 0/3 | 🔴 Not started |
 | 4 | Operations Logging | 3 | 0/2 | 🔴 Not started |
 
@@ -132,6 +119,11 @@ None currently
 | Phase 02-session-token-management P02-02 | 2min | 4 tasks | 4 files |
 - [Phase 02-session-token-management]: Use 5-minute expiry buffer before token refresh to prevent API failures
 - [Phase 02-session-token-management]: Create TokenRefreshError with specific codes for different failure scenarios
+| Phase 02-session-token-management P02-03 | 2min | 5 tasks | 5 files |
+- [Phase 02-session-token-management]: Add cloudplatformprojects.readonly scope for Cloud Resource Manager API access
+- [Phase 02-session-token-management]: Store selectedProjectId in session for persistence across page refreshes
+- [Phase 02-session-token-management]: Make select-project endpoint public for flexibility during OAuth flow
+- [Phase 02-session-token-management]: Return simplified project data (id, name, number, state, createTime) for UI efficiency
 
 ### Open Questions
 
@@ -153,10 +145,10 @@ None — clean slate.
 ## Session Continuity
 
 ### Last Action
-Completed Plan 1.4: Implement OAuth Callback Handler with CSRF protection and error handling
+Completed Plan 02-02-03: Add GCP Project Selection Feature with Cloud Resource Manager API integration
 
 ### Next Action
-Execute Plan 1.5: Create Logout Endpoint - Plans 1.1-1.4 complete, ready for logout functionality
+Phase 2 Session & Token Management complete (3/3 plans done). Ready to proceed with Phase 3: GCP Compute API Integration.
 
 ### Context for Claude
 
@@ -165,14 +157,17 @@ Personal GCP Compute Engine dashboard. React 19 frontend (existing) + new Expres
 
 **Current state:**
 - Frontend exists with demo data
-- Express backend scaffolded with TypeScript (Plan 1.1 complete)
-- OAuth2 client configured with Google credentials (Plan 1.2 complete)
-- Login endpoint implemented at /auth/google (Plan 1.3 complete)
-- OAuth callback handler with CSRF protection implemented at /auth/callback (Plan 1.4 complete)
-- Need to add logout endpoint and token refresh logic
+- Express backend with TypeScript (Plans 1.1-1.6 complete)
+- OAuth2 client configured with session-based auth (Plans 2.1-2.3 complete)
+- Session storage with file-based persistence (Plan 2.1)
+- Token refresh system with auto-refresh middleware (Plan 2.2)
+- GCP project selection with Cloud Resource Manager API (Plan 2.3)
+- /projects endpoint lists user's accessible GCP projects
+- /auth/select-project stores project selection in session
+- Ready for GCP Compute API integration
 
 **What needs to happen next:**
-Build Express backend with OAuth 2.0 endpoints, secure token storage, and session management. Frontend auth integration comes in Phase 4.
+Phase 3: GCP Compute API Integration - Implement VM listing, status fetching, and basic operations using the selected project.
 
 **Key constraints:**
 - Tokens must never reach browser (security)
