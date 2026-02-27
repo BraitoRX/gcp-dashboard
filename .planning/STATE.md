@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: active
-last_updated: "2026-02-27T05:38:04.000Z"
+status: unknown
+last_updated: "2026-02-27T05:44:00Z"
 progress:
-  total_phases: 4
+  total_phases: 1
   completed_phases: 0
-  total_plans: 10
-  completed_plans: 2
+  total_plans: 0
+  completed_plans: 3
 ---
 
 # STATE: GCP Dashboard Project
@@ -44,10 +44,12 @@ Phase 1: Backend OAuth Foundation
 ### Active Plan
 Plan 1.1: Initialize Backend Structure (COMPLETE)
 Plan 1.2: OAuth2 Client Configuration (COMPLETE)
-Plan 1.3: Authentication Endpoints (NEXT)
+Plan 1.3: Create Login Endpoint (COMPLETE)
+Plan 1.4: Implement OAuth Callback Handler (COMPLETE)
+Plan 1.5: Create Logout Endpoint (NEXT)
 
 ### Current Status
-🟢 **In Progress** — Plans 1.1 & 1.2 complete, ready for authentication endpoints
+🟢 **In Progress** — Plans 1.1, 1.2, 1.3 & 1.4 complete, OAuth callback handler ready
 
 ### Completion Progress
 
@@ -69,7 +71,7 @@ Plan 1.3: Authentication Endpoints (NEXT)
 
 | Phase | Goal | Requirements | Plans | Status |
 |-------|------|--------------|-------|--------|
-| 1 | Backend OAuth Foundation | 2 | 2/3 | 🟡 In Progress (1.1 & 1.2 complete) |
+| 1 | Backend OAuth Foundation | 2 | 3/6 | 🟡 In Progress (1.1, 1.2, 1.3 & 1.4 complete) |
 | 2 | Session & Token Management | 3 | 0/2 | 🔴 Not started |
 | 3 | GCP Compute API Integration | 7 | 0/3 | 🔴 Not started |
 | 4 | Operations Logging | 3 | 0/2 | 🔴 Not started |
@@ -109,6 +111,11 @@ None currently
 | ES2022 with NodeNext modules | Modern JavaScript with native ESM support | 2026-02-27 |
 | CORS with credentials enabled | Required for session cookie transmission | 2026-02-27 |
 | Helmet security headers | Basic security hardening for Express app | 2026-02-27 |
+| Phase 01-backend-oauth-foundation P1.1 | 4min | 5 tasks | 3 files |
+| Redirect user denial to frontend with error params | Better UX than returning JSON error | 2026-02-27 |
+| Return 400 for token exchange failures | Distinguish client errors from server errors | 2026-02-27 |
+| Set isAuthenticated flag in session | Explicit auth status tracking | 2026-02-27 |
+| Use ?auth=success query param | Frontend routing flexibility | 2026-02-27 |
 
 ### Open Questions
 
@@ -130,10 +137,10 @@ None — clean slate.
 ## Session Continuity
 
 ### Last Action
-Completed Plan 1.1: Initialize Backend Structure with Express, TypeScript, and security middleware
+Completed Plan 1.4: Implement OAuth Callback Handler with CSRF protection and error handling
 
 ### Next Action
-Execute Plan 1.3: Create authentication endpoints (/auth/login, /auth/callback, /auth/logout) - Plans 1.1 & 1.2 ready
+Execute Plan 1.5: Create Logout Endpoint - Plans 1.1-1.4 complete, ready for logout functionality
 
 ### Context for Claude
 
@@ -144,7 +151,9 @@ Personal GCP Compute Engine dashboard. React 19 frontend (existing) + new Expres
 - Frontend exists with demo data
 - Express backend scaffolded with TypeScript (Plan 1.1 complete)
 - OAuth2 client configured with Google credentials (Plan 1.2 complete)
-- Need to add auth endpoints and session management
+- Login endpoint implemented at /auth/google (Plan 1.3 complete)
+- OAuth callback handler with CSRF protection implemented at /auth/callback (Plan 1.4 complete)
+- Need to add logout endpoint and token refresh logic
 
 **What needs to happen next:**
 Build Express backend with OAuth 2.0 endpoints, secure token storage, and session management. Frontend auth integration comes in Phase 4.

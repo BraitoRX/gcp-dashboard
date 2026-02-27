@@ -9,7 +9,7 @@
 
 ## Phases
 
-- [~] **Phase 1: Backend OAuth Foundation** - Express server with Google OAuth 2.0 flow and secure token acquisition (2/3 plans complete)
+- [~] **Phase 1: Backend OAuth Foundation** - Express server with Google OAuth 2.0 flow and secure token acquisition (3/6 plans complete)
 - [ ] **Phase 2: Session & Token Management** - Persistent sessions with automatic token refresh and project selection
 - [ ] **Phase 3: GCP Compute API Integration** - Fetch and display real VM instances from user's GCP projects
 - [ ] **Phase 4: Operations Logging** - Track and display recent VM operations with status
@@ -45,11 +45,14 @@
 4. Authorization URL includes `access_type: 'offline'` and `prompt: 'consent'` to ensure refresh token is issued
 5. State parameter validation prevents CSRF attacks during OAuth callback
 
-**Plans:** 3 total
+**Plans:** 6 total
 
 1. [x] **Plan 1.1**: Create Express server scaffold with TypeScript (COMPLETE - 2026-02-27)
 2. [x] **Plan 1.2**: Configure Google OAuth client with credentials (COMPLETE - 2026-02-27)
-3. [ ] **Plan 1.3**: Create authentication endpoints (login, callback, logout)
+3. [x] **Plan 1.3**: Create Login Endpoint (COMPLETE - 2026-02-27)
+4. [x] **Plan 1.4**: Implement OAuth Callback Handler (COMPLETE - 2026-02-27)
+5. [ ] **Plan 1.5**: Create Logout Endpoint (NEXT)
+6. [ ] **Plan 1.6**: Add Token Refresh Logic
 
 **Research Notes:**
 - Standard OAuth 2.0 pattern — well documented
@@ -143,7 +146,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Backend OAuth Foundation | 2/3 | In Progress | 2026-02-27 |
+| 1. Backend OAuth Foundation | 4/6 | In Progress | 2026-02-27 |
 | 2. Session & Token Management | 0/2 | Not started | - |
 | 3. GCP Compute API Integration | 0/3 | Not started | - |
 | 4. Operations Logging | 0/2 | Not started | - |
