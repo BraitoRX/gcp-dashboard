@@ -27,7 +27,7 @@ function AppWithAuth() {
 }
 
 function App() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, error: authError } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [instances, setInstances] = useState<VMInstance[]>(() => generateDemoData());
   const [selectedInstanceId, setSelectedInstanceId] = useState<string | null>(() => {
@@ -138,6 +138,13 @@ function App() {
             <h1 className="text-2xl font-bold text-gray-800 mb-2">Welcome to GCP Dashboard</h1>
             <p className="text-gray-500 text-sm">Sign in with your Google account to manage your Compute Engine instances</p>
           </div>
+          
+          {authError && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+              {authError}
+            </div>
+          )}
+          
           <GoogleSignInButton className="w-full justify-center" />
         </div>
       </div>
