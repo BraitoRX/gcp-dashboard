@@ -2,78 +2,109 @@
 
 ## What This Is
 
-A personal GCP Compute Engine monitoring and management dashboard. Users authenticate via Google OAuth, then view and manage their actual VM instances from GCP projects. Maintains the existing dark-themed visual design while connecting to live GCP data instead of demo data.
+A personal GCP Compute Engine monitoring dashboard. Users authenticate via Google OAuth, select a GCP project, and view their actual VM instances with real-time data from GCP Compute API. Maintains the existing visual design while connecting to live GCP data instead of demo data.
 
 ## Core Value
 
-Authenticated users can view and control their real GCP VM instances through an intuitive dashboard interface.
+Authenticated users can view their real GCP VM instances through an intuitive dashboard interface.
+
+---
+
+## Current State (v1.0 MVP)
+
+**Shipped:** 2026-02-27
+
+### What's Working
+
+- Google OAuth 2.0 authentication with secure token storage
+- Persistent sessions across page refreshes (server-side FileStore)
+- Automatic token refresh before expiry
+- GCP project selection with radio button UI
+- Real VM instance listing from GCP Compute API
+- Auto-refresh every 30 seconds
+- Error handling for API failures (403, 429, 401)
+
+### Tech Stack
+
+- **Frontend:** React 19 + TypeScript + Tailwind CSS + Vite
+- **Backend:** Node.js + Express + TypeScript
+- **Authentication:** Google OAuth 2.0 with express-session
+- **GCP APIs:** Compute Engine (v1), Cloud Resource Manager (v1)
+
+### Codebase Stats
+
+- 3,867 lines of TypeScript
+- 71 commits
+- 61 files changed
+- Timeline: Same-day delivery (Feb 27, 2026)
+
+---
 
 ## Requirements
 
-### Validated
+### Validated (v1.0)
 
-- ✓ Dark-themed dashboard UI with VM cards and metrics — existing
-- ✓ Responsive layout (desktop + mobile) — existing
-- ✓ Real-time metric visualization (sparklines, gauges) — existing
-- ✓ VM instance status display — existing
-- ✓ Navigation sidebar with route structure — existing
+- ✓ AUTH-01: User can authenticate via Google OAuth 2.0 — v1.0
+- ✓ AUTH-02: Backend securely stores OAuth tokens server-side — v1.0
+- ✓ AUTH-03: User session persists across page refreshes — v1.0
+- ✓ AUTH-04: User can select which GCP project to view — v1.0
+- ✓ AUTH-05: Token refresh happens automatically — v1.0
+- ✓ VM-01: User can view list of all VM instances — v1.0
+- ✓ VM-02: User can see VM status — v1.0
+- ✓ VM-03: User can see VM name, zone, and machine type — v1.0
+- ✓ VM-04: User can see VM creation timestamp — v1.0
+- ✓ VM-05: User can see VM external IP address — v1.0
+- ✓ VM-06: VM list auto-refreshes every 30 seconds — v1.0
+- ✓ VM-07: Dashboard handles API errors gracefully — v1.0
 
-### Active
+### Active (Next Milestone)
 
-- [ ] User can authenticate via Google OAuth 2.0
-- [ ] Backend handles OAuth flow and token management
-- [ ] Backend securely stores/retrieves GCP access tokens
-- [ ] Dashboard fetches real VM instances from user's GCP projects
-- [ ] VM data auto-refreshes to show current state
-- [ ] User can start/stop VM instances from dashboard
-- [ ] User can create new VM instances via dashboard
-- [ ] Error handling for GCP API failures
-- [ ] Loading states while fetching GCP data
+- [ ] OPS-01: User can view recent operations log — v1.1
+- [ ] OPS-02: User can see operation status — v1.1
+- [ ] OPS-03: Operations show timestamps and target VM — v1.1
+- [ ] CTRL-01: User can start VM instances — v1.1+
+- [ ] CTRL-02: User can stop VM instances — v1.1+
 
 ### Out of Scope
 
-- Multi-user support — personal tool only
-- Other GCP services (Storage, GKE, etc.) — Compute Engine only
-- Billing/cost management — VM operations only
-- Advanced IAM/permissions — uses user's own GCP credentials
+- VM Creation Wizard — anti-feature (high risk)
+- Browser-based SSH — use gcloud instead
+- Multi-project management — single project focus
+- Firewall rule editing — security risk
+- Instance group management — different use case
+- Real-time console output — use Cloud Logging
+- Custom metric dashboards — Cloud Monitoring territory
+- Snapshot management — complex dependencies
+
+---
 
 ## Context
 
-**Current State:**
-- React 19 + TypeScript + Tailwind CSS frontend
-- Vite build system with Bun runtime
-- Demo data only (no real backend)
-- Simulated real-time metric updates every 5 seconds
-- Static user display (admin@project-x)
+### Architecture
 
-**Target State:**
-- Add Node.js/Express backend
-- Google OAuth 2.0 integration
-- GCP Compute Engine API integration
-- Real-time data from live GCP projects
+- Backend-for-Frontend (BFF) pattern — all GCP calls proxied through backend
+- Tokens never reach browser (server-side session only)
+- httpOnly, secure, sameSite cookies for session management
+- Vite dev proxy for seamless frontend/backend integration
 
-**Technical Constraints:**
-- Must maintain existing visual design exactly
-- Backend required for secure OAuth token handling
-- GCP project requires OAuth 2.0 credentials setup
-- User must grant compute.readonly + compute scopes
+### Known Issues
 
-## Constraints
+- Placeholder metrics (CPU, memory) — real metrics need Cloud Monitoring API
+- Single project view only — multi-project requires UX redesign
 
-- **Tech Stack**: Keep React 19 + Tailwind CSS frontend. Add Express.js backend.
-- **Authentication**: Google OAuth 2.0 only (no email/password)
-- **Scope**: Personal use, single-user architecture
-- **GCP Access**: Full Compute Engine control (start/stop/create)
-- **Timeline**: Focus on core auth + VM viewing first, management ops second
+---
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Add Express backend | OAuth tokens must be handled server-side for security | — Pending |
-| Full compute scope vs readonly | User wants start/stop/create capabilities | — Pending |
-| Single-user architecture | Personal tool simplifies auth model significantly | — Pending |
-| Preserve existing UI exactly | User explicitly requested "same visual style" | — Pending |
+| Add Express backend | OAuth tokens must be handled server-side | Good — secure, follows best practices |
+| Server-side session storage | Tokens never exposed to browser | Good — httpOnly cookies, FileStore |
+| Use aggregatedList API | Efficient multi-zone fetching | Good — single API call vs N |
+| Cloud Resource Manager v1 | v3 requires org parent | Good — works for personal projects |
+| Project selector component | Users need to choose project | Good — clear UX, session persistence |
+| Defer Operations Logging | Core auth + viewing prioritized | Acceptable — MVP scope managed |
 
 ---
-*Last updated: 2026-02-27 after initialization*
+
+*Last updated: 2026-02-27 after v1.0 milestone completion*

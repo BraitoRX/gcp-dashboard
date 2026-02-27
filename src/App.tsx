@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { GoogleSignInButton } from './components/GoogleSignInButton';
+import { ProjectSelector } from './components/ProjectSelector';
 import { VMTable, VMCard } from './components/VMCard';
 import { MetricCard } from './components/MetricCard';
 import { useVMs } from './hooks/useVMs';
@@ -77,13 +78,13 @@ function AppWithAuth() {
 }
 
 function App() {
-  const { isAuthenticated, isLoading, error: authError } = useAuth();
+  const { isAuthenticated, isLoading, error: authError, selectedProjectId } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   
   // Use real VM data from API with auto-refresh polling
-  // TODO: Get projectId from session/project selection context when available
-  const projectId = isAuthenticated ? 'default' : null; // Placeholder - will be replaced when project selection is implemented
+  // Project is now managed by AuthContext
+  const projectId = isAuthenticated ? selectedProjectId : null;
   const { vms: apiVMs, loading: vmsLoading, error: vmsError, lastUpdated, refetch } = useVMs(projectId);
   
   // Map API VMs to UI format
@@ -166,6 +167,11 @@ function App() {
     );
   }
 
+  // Show project selector if authenticated but no project selected
+  if (isAuthenticated && !selectedProjectId) {
+    return <ProjectSelector />;
+  }
+
   return (
     <div className="flex h-screen w-full bg-[#f4f5f7] text-gray-900 font-sans overflow-hidden relative">
       <Sidebar isOpen={isSidebarOpen} onClose={handleSidebarClose} />
@@ -184,6 +190,7 @@ function App() {
           onRefresh={handleRefresh}
           isRefreshing={isRefreshing || vmsLoading}
           onMenuToggle={handleMenuToggle}
+          projectId={selectedProjectId || undefined}
         />
         
         {/* Error Banner */}

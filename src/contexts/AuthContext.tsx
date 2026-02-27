@@ -7,17 +7,28 @@ import { createContext, useContext, useState, useEffect, useCallback, type React
  * to the entire application.
  */
 
+interface GCPProject {
+  id: string;
+  name: string;
+  number: string;
+  state: string;
+  createTime: string;
+}
+
 interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
   hasRefreshToken: boolean;
+  selectedProjectId: string | null;
 }
 
 interface AuthContextType extends AuthState {
   login: () => void;
   logout: () => Promise<void>;
   checkAuthStatus: () => Promise<void>;
+  selectProject: (projectId: string) => Promise<void>;
+  fetchProjects: () => Promise<GCPProject[]>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -30,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading: true,
     error: null,
     hasRefreshToken: false,
+    selectedProjectId: null,
   });
 
   /**
@@ -54,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading: false,
         error: null,
         hasRefreshToken: data.hasRefreshToken,
+        selectedProjectId: data.selectedProjectId || null,
       });
     } catch (error) {
       setState(prev => ({
@@ -61,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: false,
         isLoading: false,
         error: error instanceof Error ? error.message : 'Unknown error',
+        selectedProjectId: null,
       }));
     }
   }, []);
@@ -94,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading: false,
         error: null,
         hasRefreshToken: false,
+        selectedProjectId: null,
       });
     } catch (error) {
       setState(prev => ({
@@ -102,6 +117,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         error: error instanceof Error ? error.message : 'Logout failed',
       }));
     }
+  }, []);
+
+  /**
+   * Select a GCP project
+   */
+  const selectProject = useCallback(async (projectId: string) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/select-project`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ projectId }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Failed to select project');
+      }
+
+      setState(prev => ({
+        ...prev,
+        selectedProjectId: projectId,
+        error: null,
+      }));
+    } catch (error) {
+      setState(prev => ({
+        ...prev,
+        error: error instanceof Error ? error.message : 'Failed to select project',
+      }));
+      throw error;
+    }
+  }, []);
+
+  /**
+   * Fetch list of GCP projects user has access to
+   */
+  const fetchProjects = useCallback(async (): Promise<GCPProject[]> => {
+    const response = await fetch(`${API_BASE_URL}/projects`, {
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || 'Failed to fetch projects');
+    }
+
+    const data = await response.json();
+    return data.projects || [];
   }, []);
 
   // Check auth status on mount and when URL changes (for OAuth callback)
@@ -141,6 +206,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login,
     logout,
     checkAuthStatus,
+    selectProject,
+    fetchProjects,
   };
 
   return (

@@ -6,9 +6,10 @@ interface HeaderProps {
   onRefresh: () => void;
   isRefreshing: boolean;
   onMenuToggle: () => void;
+  projectId?: string;
 }
 
-export const Header: FC<HeaderProps> = ({ lastUpdated, onRefresh, isRefreshing, onMenuToggle }) => {
+export const Header: FC<HeaderProps> = ({ lastUpdated, onRefresh, isRefreshing, onMenuToggle, projectId }) => {
   const { isAuthenticated, logout } = useAuth();
 
   const formatTime = (date: Date) => {
@@ -37,6 +38,14 @@ export const Header: FC<HeaderProps> = ({ lastUpdated, onRefresh, isRefreshing, 
             </svg>
           </button>
           <h2 className="text-base lg:text-lg font-bold text-gray-800 tracking-tight">System Overview</h2>
+          {projectId && (
+            <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-lg">
+              <svg className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+              </svg>
+              <span className="text-xs text-gray-600 font-mono truncate max-w-[150px] lg:max-w-[200px]">{projectId}</span>
+            </div>
+          )}
           <div className="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[9px] font-black uppercase tracking-widest rounded-md hidden sm:block">Live</div>
         </div>
         <div className="flex items-center gap-3 lg:gap-6">

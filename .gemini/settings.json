@@ -1,0 +1,8 @@
+{
+  "security": {
+    "enablePermanentToolApproval": true
+  },
+  "experimental": {
+    "plan": true
+  }
+}

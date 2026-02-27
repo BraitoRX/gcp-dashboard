@@ -15,7 +15,8 @@ const router = Router();
  * GET /projects
  * Lists all GCP projects accessible to the authenticated user
  *
- * Uses Cloud Resource Manager API to fetch projects with the following fields:
+ * Uses Cloud Resource Manager API v1 to fetch projects without requiring a parent organization.
+ * Returns projects with the following fields:
  * - id: Project ID (e.g., "my-project-123")
  * - name: Display name (e.g., "My Project")
  * - number: Project number
@@ -38,9 +39,9 @@ router.get('/', requireAuth, async (req, res) => {
     const client = getOAuth2Client();
     client.setCredentials({ access_token: accessToken });
 
-    // Create Cloud Resource Manager API client
+    // Create Cloud Resource Manager API client (v1 for listing user projects without parent)
     const cloudresourcemanager = google.cloudresourcemanager({
-      version: 'v3',
+      version: 'v1',
       auth: client,
     });
 
@@ -49,13 +50,13 @@ router.get('/', requireAuth, async (req, res) => {
       pageSize: 100,
     });
 
-    // Map response to simplified format
+    // Map response to simplified format (v1 API field names)
     const projects =
       response.data.projects?.map((project) => ({
         id: project.projectId,
-        name: project.displayName,
-        number: project.name?.replace('projects/', ''),
-        state: project.state,
+        name: project.name,
+        number: project.projectNumber,
+        state: project.lifecycleState,
         createTime: project.createTime,
       })) || [];
 
