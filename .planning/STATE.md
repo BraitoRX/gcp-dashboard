@@ -1,3 +1,16 @@
+---
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: milestone
+status: active
+last_updated: "2026-02-27T05:38:04.000Z"
+progress:
+  total_phases: 4
+  completed_phases: 0
+  total_plans: 10
+  completed_plans: 2
+---
+
 # STATE: GCP Dashboard Project
 
 **Project:** GCP Dashboard with Google OAuth and Compute Engine Integration  
@@ -26,25 +39,27 @@ Backend-for-Frontend (BFF) — Express backend proxies all GCP API calls, OAuth 
 ## Current Position
 
 ### Active Phase
-None — roadmap just created, awaiting plan-phase
+Phase 1: Backend OAuth Foundation
 
 ### Active Plan
-None
+Plan 1.1: Initialize Backend Structure (COMPLETE)
+Plan 1.2: OAuth2 Client Configuration (COMPLETE)
+Plan 1.3: Authentication Endpoints (NEXT)
 
 ### Current Status
-🟡 **Planning** — Roadmap complete, ready to plan Phase 1
+🟢 **In Progress** — Plans 1.1 & 1.2 complete, ready for authentication endpoints
 
 ### Completion Progress
 
 #### Overall Progress
 ```
-[░░░░░░░░░░░░░░░░░░] 0%
-0 of 15 v1 requirements complete
+[░░░░░░░░░░░░░░░░░░] 13%
+2 of 15 v1 requirements complete
 0 of 4 phases complete
 ```
 
 #### By Category
-- **Authentication:** 0/5 (0%)
+- **Authentication:** 2/5 (40%) — AUTH-01, AUTH-02 complete
 - **VM Management:** 0/7 (0%)
 - **Operations:** 0/3 (0%)
 
@@ -54,7 +69,7 @@ None
 
 | Phase | Goal | Requirements | Plans | Status |
 |-------|------|--------------|-------|--------|
-| 1 | Backend OAuth Foundation | 2 | 0/3 | 🔴 Not started |
+| 1 | Backend OAuth Foundation | 2 | 2/3 | 🟡 In Progress (1.1 & 1.2 complete) |
 | 2 | Session & Token Management | 3 | 0/2 | 🔴 Not started |
 | 3 | GCP Compute API Integration | 7 | 0/3 | 🔴 Not started |
 | 4 | Operations Logging | 3 | 0/2 | 🔴 Not started |
@@ -87,6 +102,9 @@ None currently
 | Preserve existing UI exactly | User explicitly requested "same visual style" | 2026-02-27 |
 | Backend-first approach | OAuth must work before any GCP API calls | 2026-02-27 |
 | 4-phase structure | Natural boundaries based on requirements | 2026-02-27 |
+| Use singleton pattern for OAuth client | Ensures single instance, prevents credential mismatches | 2026-02-27 |
+| Runtime credential validation | Fail fast with descriptive errors on missing env vars | 2026-02-27 |
+| Force consent prompt | Required to receive refresh token from Google | 2026-02-27 |
 
 ### Open Questions
 
@@ -108,10 +126,10 @@ None — clean slate.
 ## Session Continuity
 
 ### Last Action
-Created ROADMAP.md with 4 phases covering all 15 v1 requirements
+Completed Plan 1.2: Configured Google OAuth client with credentials and verification
 
 ### Next Action
-Run `/gsd-plan-phase 1` to create detailed plan for Phase 1 (Backend OAuth Foundation)
+Execute Plan 1.3: Create authentication endpoints (/auth/login, /auth/callback, /auth/logout)
 
 ### Context for Claude
 
@@ -120,8 +138,9 @@ Personal GCP Compute Engine dashboard. React 19 frontend (existing) + new Expres
 
 **Current state:**
 - Frontend exists with demo data
-- No backend yet
-- Need to add OAuth and GCP API integration
+- Express backend scaffolded with TypeScript
+- OAuth2 client configured with Google credentials (Plan 1.2 complete)
+- Need to add auth endpoints and session management
 
 **What needs to happen next:**
 Build Express backend with OAuth 2.0 endpoints, secure token storage, and session management. Frontend auth integration comes in Phase 4.

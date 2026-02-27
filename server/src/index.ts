@@ -69,7 +69,4 @@ app.listen(PORT, () => {
   console.log(`💚 Health check: http://localhost:${PORT}/health`);
 });
 
-// Export OAuth configuration for external use
-export { getOAuth2Client, generateAuthUrl, exchangeCodeForTokens, setCredentials, isTokenValid, refreshAccessToken, revokeTokens, GCP_SCOPES } from './config/oauth.js';
-
 export default app;
