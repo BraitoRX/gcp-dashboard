@@ -17,13 +17,13 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### VM Management
 
-- [ ] **VM-01**: User can view list of all VM instances in selected project
-- [ ] **VM-02**: User can see VM status (RUNNING, STOPPED, TERMINATED, etc.)
-- [ ] **VM-03**: User can see VM name, zone, and machine type
-- [ ] **VM-04**: User can see VM creation timestamp
-- [ ] **VM-05**: User can see VM external IP address
+- [x] **VM-01**: User can view list of all VM instances in selected project
+- [x] **VM-02**: User can see VM status (RUNNING, STOPPED, TERMINATED, etc.)
+- [x] **VM-03**: User can see VM name, zone, and machine type
+- [x] **VM-04**: User can see VM creation timestamp
+- [x] **VM-05**: User can see VM external IP address
 - [ ] **VM-06**: VM list auto-refreshes every 30 seconds to show current state
-- [ ] **VM-07**: Dashboard handles API errors gracefully (rate limits, permissions)
+- [x] **VM-07**: Dashboard handles API errors gracefully (rate limits, permissions)
 
 ### Operations
 
@@ -76,13 +76,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-03 | Phase 2 | Complete |
 | AUTH-04 | Phase 2 | Complete |
 | AUTH-05 | Phase 2 | Complete |
-| VM-01 | Phase 3 | Pending |
-| VM-02 | Phase 3 | Pending |
-| VM-03 | Phase 3 | Pending |
-| VM-04 | Phase 3 | Pending |
-| VM-05 | Phase 3 | Pending |
+| VM-01 | Phase 3 | Complete |
+| VM-02 | Phase 3 | Complete |
+| VM-03 | Phase 3 | Complete |
+| VM-04 | Phase 3 | Complete |
+| VM-05 | Phase 3 | Complete |
 | VM-06 | Phase 3 | Pending |
-| VM-07 | Phase 3 | Pending |
+| VM-07 | Phase 3 | Complete |
 | OPS-01 | Phase 4 | Pending |
 | OPS-02 | Phase 4 | Pending |
 | OPS-03 | Phase 4 | Pending |
