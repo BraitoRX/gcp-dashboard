@@ -41,7 +41,7 @@ app.use(session({
   cookie: {
     secure: NODE_ENV === 'production',
     httpOnly: true,
-    sameSite: 'strict',
+    sameSite: 'lax', // Changed from 'strict' for OAuth callback compatibility
     maxAge: 24 * 60 * 60 * 1000, // 24 hours
   },
 }));
