@@ -9,8 +9,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Authentication
 
-- [ ] **AUTH-01**: User can authenticate via Google OAuth 2.0
-- [ ] **AUTH-02**: Backend securely stores OAuth tokens server-side (never in browser)
+- [x] **AUTH-01**: User can authenticate via Google OAuth 2.0
+- [x] **AUTH-02**: Backend securely stores OAuth tokens server-side (never in browser)
 - [ ] **AUTH-03**: User session persists across page refreshes
 - [ ] **AUTH-04**: User can select which GCP project to view
 - [ ] **AUTH-05**: Token refresh happens automatically when access token expires
@@ -71,8 +71,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | Phase 1 | Pending |
-| AUTH-02 | Phase 1 | Pending |
+| AUTH-01 | Phase 1 | Complete |
+| AUTH-02 | Phase 1 | Complete |
 | AUTH-03 | Phase 2 | Pending |
 | AUTH-04 | Phase 2 | Pending |
 | AUTH-05 | Phase 2 | Pending |
