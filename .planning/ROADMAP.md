@@ -78,7 +78,11 @@
 4. Selected project persists across page refreshes
 5. Session cookie uses httpOnly, secure, and sameSite flags
 
-**Plans:** TBD
+**Plans:** 3 plans created
+
+1. [ ] **Plan 02-01**: Session Persistence & Store Configuration — Install session-file-store, configure FileStore for production, ensure httpOnly/secure/sameSite cookies (AUTH-03)
+2. [ ] **Plan 02-02**: Token Refresh System — Create tokenManager service, add automatic refresh middleware, handle invalid_grant errors (AUTH-05)
+3. [ ] **Plan 02-03**: GCP Project Selection — Add Cloud Resource Manager scope, create /projects endpoint, add project selection with persistence (AUTH-04)
 
 **Research Notes:**
 - Use `express-session` with httpOnly cookies (never localStorage)
@@ -147,7 +151,7 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Backend OAuth Foundation | 4/6 | Complete    | 2026-02-27 |
-| 2. Session & Token Management | 0/2 | Not started | - |
+| 2. Session & Token Management | 0/3 | Planned     | - |
 | 3. GCP Compute API Integration | 0/3 | Not started | - |
 | 4. Operations Logging | 0/2 | Not started | - |
 
