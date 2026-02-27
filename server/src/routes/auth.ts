@@ -15,17 +15,25 @@ const router = Router();
  * Initiates Google OAuth flow
  * Generates state parameter, stores in session, redirects to Google
  */
-router.get('/google', (req, res) => {
+router.get('/google', async (req, res) => {
   try {
     // Generate random state parameter for CSRF protection
     const state = crypto.randomBytes(32).toString('hex');
-    
+
     // Store state in session for validation in callback
     req.session.oauthState = state;
-    
+
+    // Explicitly save session before redirect (required with saveUninitialized: false)
+    await new Promise<void>((resolve, reject) => {
+      req.session.save((err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+
     // Generate authorization URL with all required parameters
     const authUrl = generateAuthUrl(state);
-    
+
     // Redirect user to Google's OAuth consent screen
     res.redirect(authUrl);
   } catch (error) {
