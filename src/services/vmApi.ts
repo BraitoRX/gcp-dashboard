@@ -7,7 +7,9 @@
 
 import type { VMListResponse } from '../types/vm.js';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+// In dev: /api/vms → (proxy rewrite) → /vms on backend
+// In prod: Uses VITE_API_URL env var
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 /**
  * Custom error class for VM API errors with status code
@@ -85,7 +87,7 @@ function classifyError(response: Response, backendMessage?: string): VMAPIError 
  */
 export async function fetchVMs(): Promise<VMListResponse> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/vms`, {
+    const response = await fetch(`${API_BASE_URL}/vms`, {
       method: 'GET',
       credentials: 'include', // Essential for session cookie transmission
       headers: {
