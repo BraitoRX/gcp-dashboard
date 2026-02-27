@@ -1,0 +1,177 @@
+# STATE: GCP Dashboard Project
+
+**Project:** GCP Dashboard with Google OAuth and Compute Engine Integration  
+**Core Value:** Authenticated users can view and control their real GCP VM instances through an intuitive dashboard interface  
+**Mode:** Yolo  
+**Last Updated:** 2026-02-27  
+
+---
+
+## Project Reference
+
+### Core Value (Why this exists)
+Authenticated users can view and control their real GCP VM instances through an intuitive dashboard interface — a simplified alternative to the complex GCP Console.
+
+### Current Focus
+Phase 1: Backend OAuth Foundation
+
+### Total v1 Requirements
+15 requirements across 3 categories (Auth, VM Management, Operations)
+
+### Architecture Pattern
+Backend-for-Frontend (BFF) — Express backend proxies all GCP API calls, OAuth tokens never reach browser
+
+---
+
+## Current Position
+
+### Active Phase
+None — roadmap just created, awaiting plan-phase
+
+### Active Plan
+None
+
+### Current Status
+🟡 **Planning** — Roadmap complete, ready to plan Phase 1
+
+### Completion Progress
+
+#### Overall Progress
+```
+[░░░░░░░░░░░░░░░░░░] 0%
+0 of 15 v1 requirements complete
+0 of 4 phases complete
+```
+
+#### By Category
+- **Authentication:** 0/5 (0%)
+- **VM Management:** 0/7 (0%)
+- **Operations:** 0/3 (0%)
+
+---
+
+## Phase Status
+
+| Phase | Goal | Requirements | Plans | Status |
+|-------|------|--------------|-------|--------|
+| 1 | Backend OAuth Foundation | 2 | 0/3 | 🔴 Not started |
+| 2 | Session & Token Management | 3 | 0/2 | 🔴 Not started |
+| 3 | GCP Compute API Integration | 7 | 0/3 | 🔴 Not started |
+| 4 | Operations Logging | 3 | 0/2 | 🔴 Not started |
+
+---
+
+## Performance Metrics
+
+### Development Velocity
+- **Current:** N/A (not started)
+- **Target:** 1 phase per session
+
+### Quality Gates
+- All phases: Success criteria defined
+- Coverage: 15/15 requirements mapped ✓
+
+### Blockers
+None currently
+
+---
+
+## Accumulated Context
+
+### Decisions Made
+
+| Decision | Rationale | Date |
+|----------|-----------|------|
+| Add Express backend | OAuth tokens must be handled server-side for security | 2026-02-27 |
+| Single-user architecture | Personal tool simplifies auth model significantly | 2026-02-27 |
+| Preserve existing UI exactly | User explicitly requested "same visual style" | 2026-02-27 |
+| Backend-first approach | OAuth must work before any GCP API calls | 2026-02-27 |
+| 4-phase structure | Natural boundaries based on requirements | 2026-02-27 |
+
+### Open Questions
+
+None currently — all research completed.
+
+### Technical Debt
+
+None — clean slate.
+
+### Deferred to v2
+
+- VM start/stop operations (async polling complexity)
+- Live CPU metrics (separate Cloud Monitoring API)
+- VM creation wizard (research flagged as anti-feature)
+- Multi-project management (scope explosion)
+
+---
+
+## Session Continuity
+
+### Last Action
+Created ROADMAP.md with 4 phases covering all 15 v1 requirements
+
+### Next Action
+Run `/gsd-plan-phase 1` to create detailed plan for Phase 1 (Backend OAuth Foundation)
+
+### Context for Claude
+
+**What this project is:**
+Personal GCP Compute Engine dashboard. React 19 frontend (existing) + new Express backend. Google OAuth 2.0 authentication. Connects to live GCP data.
+
+**Current state:**
+- Frontend exists with demo data
+- No backend yet
+- Need to add OAuth and GCP API integration
+
+**What needs to happen next:**
+Build Express backend with OAuth 2.0 endpoints, secure token storage, and session management. Frontend auth integration comes in Phase 4.
+
+**Key constraints:**
+- Tokens must never reach browser (security)
+- Must handle refresh tokens properly (Google only issues once)
+- Single-user personal tool (simplifies architecture)
+- Preserve existing React UI exactly
+
+**Research highlights:**
+- Use `googleapis` v144 package (combined OAuth + Compute)
+- Use `express-session` with httpOnly cookies
+- Must include `prompt: 'consent'` for refresh tokens
+- Use `instances.aggregatedList` for efficient VM fetching
+
+---
+
+## Quick Reference
+
+### Tech Stack
+- **Frontend:** React 19 + TypeScript + Tailwind CSS + Vite
+- **Backend:** Node.js 22+ LTS + Express 5.2.1 + TypeScript
+- **Auth:** Google OAuth 2.0 + `googleapis` v144
+- **Session:** `express-session` with httpOnly cookies
+
+### Critical Implementation Notes
+
+1. **OAuth Flow:**
+   - Authorization code flow with state parameter (CSRF protection)
+   - `access_type: 'offline'` for refresh token
+   - `prompt: 'consent'` to force refresh token issuance
+   - Store tokens server-side only (session store)
+
+2. **Token Management:**
+   - Refresh automatically when access token expires
+   - Handle `invalid_grant` with re-authentication flow
+   - Testing mode tokens expire in 7 days (publish to Production before v1)
+
+3. **GCP API:**
+   - Backend proxies all calls (BFF pattern)
+   - Use `instances.aggregatedList` instead of per-zone calls
+   - Implement exponential backoff for quota management
+   - Handle granular permissions gracefully
+
+4. **Session Security:**
+   - httpOnly, secure, sameSite=strict cookies
+   - Server-side session store (memory → file → Redis)
+   - Session secret from environment variable
+
+---
+
+*This file is updated continuously during development to maintain project context.*

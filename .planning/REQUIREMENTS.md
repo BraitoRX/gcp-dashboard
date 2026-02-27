@@ -88,9 +88,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | OPS-03 | Phase 4 | Pending |
 
 **Coverage:**
-- v1 requirements: 14 total
-- Mapped to phases: 14
+- v1 requirements: 15 total
+- Mapped to phases: 15
 - Unmapped: 0 ✓
+
+**Phase Summary:**
+- **Phase 1 (Backend OAuth Foundation):** AUTH-01, AUTH-02 — OAuth flow and secure token storage
+- **Phase 2 (Session & Token Management):** AUTH-03, AUTH-04, AUTH-05 — Session persistence, project selection, token refresh
+- **Phase 3 (GCP Compute API Integration):** VM-01 through VM-07 — VM listing, details, auto-refresh, error handling
+- **Phase 4 (Operations Logging):** OPS-01, OPS-02, OPS-03 — Recent operations log with status tracking
 
 ---
 *Requirements defined: 2026-02-27*
