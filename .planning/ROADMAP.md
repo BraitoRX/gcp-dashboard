@@ -110,7 +110,10 @@
 6. Loading states display while fetching VM data from GCP
 7. Use `instances.aggregatedList` for efficient multi-zone fetching (avoid per-zone API calls)
 
-**Plans:** TBD
+**Plans:** 2 plans created
+
+1. [ ] **Plan 03-01**: Backend VM Service and API Endpoint — Create compute service with aggregatedList, implement /api/vms endpoint, add GCP error classification (VM-01, VM-02, VM-03, VM-04, VM-05, VM-07)
+2. [ ] **Plan 03-02**: Frontend VM Integration with Polling — Create frontend types and API client, implement useVMs hook with 30-second auto-refresh, integrate real data into App.tsx (VM-06, VM-07)
 
 **Research Notes:**
 - Backend proxies all GCP calls (BFF pattern) — tokens never reach browser
@@ -152,7 +155,7 @@
 |-------|----------------|--------|-----------|
 | 1. Backend OAuth Foundation | 4/6 | Complete    | 2026-02-27 |
 | 2. Session & Token Management | 0/3 | Planned     | - |
-| 3. GCP Compute API Integration | 0/3 | Not started | - |
+| 3. GCP Compute API Integration | 0/2 | Planned     | - |
 | 4. Operations Logging | 0/2 | Not started | - |
 
 ---
