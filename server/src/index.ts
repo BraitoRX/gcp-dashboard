@@ -24,6 +24,8 @@ app.use(helmet({
 }));
 
 // CORS configuration for frontend communication
+// In development, Vite proxies /auth requests from port 5173 to 3001
+// CORS must allow the frontend URL with credentials for session cookies
 app.use(cors({
   origin: FRONTEND_URL,
   credentials: true,
