@@ -105,6 +105,10 @@ None currently
 | Use singleton pattern for OAuth client | Ensures single instance, prevents credential mismatches | 2026-02-27 |
 | Runtime credential validation | Fail fast with descriptive errors on missing env vars | 2026-02-27 |
 | Force consent prompt | Required to receive refresh token from Google | 2026-02-27 |
+| Port 3001 for backend | Avoids conflict with Vite dev server on port 5173 | 2026-02-27 |
+| ES2022 with NodeNext modules | Modern JavaScript with native ESM support | 2026-02-27 |
+| CORS with credentials enabled | Required for session cookie transmission | 2026-02-27 |
+| Helmet security headers | Basic security hardening for Express app | 2026-02-27 |
 
 ### Open Questions
 
@@ -126,10 +130,10 @@ None — clean slate.
 ## Session Continuity
 
 ### Last Action
-Completed Plan 1.2: Configured Google OAuth client with credentials and verification
+Completed Plan 1.1: Initialize Backend Structure with Express, TypeScript, and security middleware
 
 ### Next Action
-Execute Plan 1.3: Create authentication endpoints (/auth/login, /auth/callback, /auth/logout)
+Execute Plan 1.3: Create authentication endpoints (/auth/login, /auth/callback, /auth/logout) - Plans 1.1 & 1.2 ready
 
 ### Context for Claude
 
@@ -138,7 +142,7 @@ Personal GCP Compute Engine dashboard. React 19 frontend (existing) + new Expres
 
 **Current state:**
 - Frontend exists with demo data
-- Express backend scaffolded with TypeScript
+- Express backend scaffolded with TypeScript (Plan 1.1 complete)
 - OAuth2 client configured with Google credentials (Plan 1.2 complete)
 - Need to add auth endpoints and session management
 
