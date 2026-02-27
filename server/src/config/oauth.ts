@@ -14,9 +14,11 @@ let oauth2Client: OAuth2Client | null = null;
 /**
  * Required OAuth scopes for GCP Compute Engine access
  * - compute.readonly: Read VM instances and their status
+ * - cloudplatformprojects.readonly: List accessible GCP projects
  */
 export const GCP_SCOPES = [
   'https://www.googleapis.com/auth/compute.readonly',
+  'https://www.googleapis.com/auth/cloudplatformprojects.readonly',
 ];
 
 /**
