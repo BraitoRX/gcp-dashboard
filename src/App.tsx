@@ -37,43 +37,11 @@ function App() {
   const [lastUpdated, setLastUpdated] = useState(() => new Date());
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // All hooks must be before any early returns (React Rules of Hooks)
+  // ALL HOOKS MUST BE BEFORE ANY CONDITIONAL RETURNS (React Rules of Hooks)
   const selectedInstance = useMemo(() =>
     instances.find(i => i.id === selectedInstanceId) || null,
     [instances, selectedInstanceId]
   );
-
-  // Show loading state while checking auth
-  if (isLoading) {
-    return (
-      <div className="flex h-screen w-full bg-[#f4f5f7] items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-          <p className="text-sm text-gray-500 font-medium">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Show sign-in screen if not authenticated
-  if (!isAuthenticated) {
-    return (
-      <div className="flex h-screen w-full bg-[#f4f5f7] items-center justify-center p-4">
-        <div className="bg-white rounded-3xl shadow-lg border border-gray-100 p-8 max-w-md w-full text-center">
-          <div className="mb-6">
-            <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl mx-auto mb-4 flex items-center justify-center">
-              <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
-              </svg>
-            </div>
-            <h1 className="text-2xl font-bold text-gray-800 mb-2">Welcome to GCP Dashboard</h1>
-            <p className="text-gray-500 text-sm">Sign in with your Google account to manage your Compute Engine instances</p>
-          </div>
-          <GoogleSignInButton className="w-full justify-center" />
-        </div>
-      </div>
-    );
-  }
 
   // Memoized metrics update function with stable dependencies
   const simulateMetricsUpdate = useCallback(() => {
@@ -143,6 +111,38 @@ function App() {
     const instance = instances.find(i => i.id === id) || null;
     handleInstanceSelect(instance);
   }, [instances, handleInstanceSelect]);
+
+  // Show loading state while checking auth
+  if (isLoading) {
+    return (
+      <div className="flex h-screen w-full bg-[#f4f5f7] items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+          <p className="text-sm text-gray-500 font-medium">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show sign-in screen if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="flex h-screen w-full bg-[#f4f5f7] items-center justify-center p-4">
+        <div className="bg-white rounded-3xl shadow-lg border border-gray-100 p-8 max-w-md w-full text-center">
+          <div className="mb-6">
+            <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl mx-auto mb-4 flex items-center justify-center">
+              <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+              </svg>
+            </div>
+            <h1 className="text-2xl font-bold text-gray-800 mb-2">Welcome to GCP Dashboard</h1>
+            <p className="text-gray-500 text-sm">Sign in with your Google account to manage your Compute Engine instances</p>
+          </div>
+          <GoogleSignInButton className="w-full justify-center" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen w-full bg-[#f4f5f7] text-gray-900 font-sans overflow-hidden relative">
