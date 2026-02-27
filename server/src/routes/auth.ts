@@ -158,22 +158,23 @@ router.post('/logout', async (req, res) => {
  */
 router.get('/status', (req, res) => {
   const isAuthenticated = !!req.session.tokens?.access_token;
-  
+
   res.json({
     authenticated: isAuthenticated,
     hasRefreshToken: !!req.session.tokens?.refresh_token,
     expiryDate: req.session.tokens?.expiry_date || null,
+    selectedProjectId: req.session.selectedProjectId || null,
   });
 });
 
 /**
  * POST /auth/refresh
  * Manually refresh access token
- * 
+ *
  * This endpoint serves two purposes:
  * 1. Allows manual testing of token refresh
  * 2. Demonstrates how to use requireAuth middleware
- * 
+ *
  * The requireAuth middleware automatically refreshes the token
  * if it's expired or about to expire (within 5-minute buffer).
  * Refreshed tokens are immediately saved back to the session.
@@ -185,6 +186,67 @@ router.post('/refresh', requireAuth, (req, res) => {
     success: true,
     message: 'Token refreshed successfully',
     expiryDate: req.validTokens?.expiry_date || null,
+  });
+});
+
+/**
+ * POST /auth/select-project
+ * Store the selected GCP project ID in session
+ *
+ * Does not require authentication to allow setting before full OAuth flow completes
+ */
+router.post('/select-project', (req, res) => {
+  const { projectId } = req.body;
+
+  // Validate projectId
+  if (!projectId || typeof projectId !== 'string') {
+    return res.status(400).json({
+      error: 'Bad Request',
+      message: 'projectId is required and must be a string',
+    });
+  }
+
+  // Store in session
+  req.session.selectedProjectId = projectId;
+
+  // Save session to persist the selection
+  req.session.save((err) => {
+    if (err) {
+      console.error('Session save error:', err);
+      return res.status(500).json({
+        error: 'Failed to save project selection',
+        message: 'Session save failed',
+      });
+    }
+
+    res.json({
+      success: true,
+      projectId,
+    });
+  });
+});
+
+/**
+ * DELETE /auth/select-project
+ * Clear the selected GCP project ID from session
+ */
+router.delete('/select-project', (req, res) => {
+  // Clear the selected project from session
+  delete req.session.selectedProjectId;
+
+  // Save session to persist the change
+  req.session.save((err) => {
+    if (err) {
+      console.error('Session save error:', err);
+      return res.status(500).json({
+        error: 'Failed to clear project selection',
+        message: 'Session save failed',
+      });
+    }
+
+    res.json({
+      success: true,
+    });
   });
 });
 
