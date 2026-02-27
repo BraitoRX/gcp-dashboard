@@ -110,10 +110,11 @@
 6. Loading states display while fetching VM data from GCP
 7. Use `instances.aggregatedList` for efficient multi-zone fetching (avoid per-zone API calls)
 
-**Plans:** 2 plans created
+**Plans:** 3 plans (2 feature + 1 gap closure)
 
-1. [ ] **Plan 03-01**: Backend VM Service and API Endpoint — Create compute service with aggregatedList, implement /api/vms endpoint, add GCP error classification (VM-01, VM-02, VM-03, VM-04, VM-05, VM-07)
-2. [ ] **Plan 03-02**: Frontend VM Integration with Polling — Create frontend types and API client, implement useVMs hook with 30-second auto-refresh, integrate real data into App.tsx (VM-06, VM-07)
+1. [x] **Plan 03-01**: Backend VM Service and API Endpoint — Create compute service with aggregatedList, implement /api/vms endpoint, add GCP error classification (VM-01, VM-02, VM-03, VM-04, VM-05, VM-07)
+2. [x] **Plan 03-02**: Frontend VM Integration with Polling — Create frontend types and API client, implement useVMs hook with 30-second auto-refresh, integrate real data into App.tsx (VM-06, VM-07)
+3. [ ] **Plan 03-03**: Fix API Endpoint Mismatch — Add /api proxy in vite.config.ts, update API_BASE_URL default to close critical gap (Gap Closure)
 
 **Research Notes:**
 - Backend proxies all GCP calls (BFF pattern) — tokens never reach browser
