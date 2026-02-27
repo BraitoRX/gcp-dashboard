@@ -34,6 +34,14 @@ function App() {
     const initialInstances = generateDemoData();
     return initialInstances[0]?.id || null;
   });
+  const [lastUpdated, setLastUpdated] = useState(() => new Date());
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // All hooks must be before any early returns (React Rules of Hooks)
+  const selectedInstance = useMemo(() =>
+    instances.find(i => i.id === selectedInstanceId) || null,
+    [instances, selectedInstanceId]
+  );
 
   // Show loading state while checking auth
   if (isLoading) {
@@ -66,14 +74,6 @@ function App() {
       </div>
     );
   }
-
-  const selectedInstance = useMemo(() => 
-    instances.find(i => i.id === selectedInstanceId) || null,
-    [instances, selectedInstanceId]
-  );
-
-  const [lastUpdated, setLastUpdated] = useState(() => new Date());
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Memoized metrics update function with stable dependencies
   const simulateMetricsUpdate = useCallback(() => {
