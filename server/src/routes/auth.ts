@@ -43,61 +43,67 @@ router.get('/google', (req, res) => {
  * Validates state, exchanges code for tokens, stores in session
  */
 router.get('/callback', async (req, res) => {
+  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+  const { code, state, error: oauthError } = req.query;
+
+  // Handle OAuth errors from Google (user denied permission)
+  if (oauthError) {
+    console.log('User denied permission or Google returned error:', oauthError);
+    return res.redirect(`${frontendUrl}?error=access_denied&message=${encodeURIComponent(String(oauthError))}`);
+  }
+
+  // Validate state parameter to prevent CSRF attacks
+  if (!state || state !== req.session.oauthState) {
+    return res.status(403).json({
+      error: 'Invalid state parameter',
+      message: 'CSRF validation failed. Please try logging in again.',
+    });
+  }
+
+  // Ensure authorization code is present
+  if (!code || typeof code !== 'string') {
+    return res.status(400).json({
+      error: 'Missing authorization code',
+      message: 'No authorization code received from Google.',
+    });
+  }
+
   try {
-    const { code, state, error: oauthError } = req.query;
-    
-    // Handle OAuth errors from Google
-    if (oauthError) {
-      return res.status(400).json({
-        error: 'Authentication failed',
-        message: oauthError,
-      });
-    }
-    
-    // Validate state parameter to prevent CSRF attacks
-    if (!state || state !== req.session.oauthState) {
-      return res.status(403).json({
-        error: 'Invalid state parameter',
-        message: 'CSRF validation failed',
-      });
-    }
-    
-    // Clear state from session (one-time use)
-    delete req.session.oauthState;
-    
-    // Ensure authorization code is present
-    if (!code || typeof code !== 'string') {
-      return res.status(400).json({
-        error: 'Missing authorization code',
-        message: 'No code provided in callback',
-      });
-    }
-    
     // Exchange authorization code for tokens
     const tokens = await exchangeCodeForTokens(code);
-    
+
     // Store tokens in session
     req.session.tokens = {
       access_token: tokens.access_token || undefined,
       refresh_token: tokens.refresh_token || undefined,
       expiry_date: tokens.expiry_date || undefined,
     };
-    
+
     // Set credentials on OAuth client for immediate use
     setCredentials({
       access_token: tokens.access_token || undefined,
       refresh_token: tokens.refresh_token || undefined,
       expiry_date: tokens.expiry_date || undefined,
     });
-    
-    // Redirect to frontend dashboard
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-    res.redirect(`${frontendUrl}/dashboard`);
+
+    // Clear state from session (one-time use)
+    delete req.session.oauthState;
+
+    // Mark session as authenticated
+    req.session.isAuthenticated = true;
+
+    console.log('OAuth callback successful, tokens stored in session');
+
+    // Redirect to frontend with success indicator
+    res.redirect(`${frontendUrl}?auth=success`);
   } catch (error) {
-    console.error('OAuth callback error:', error);
-    res.status(500).json({
-      error: 'Authentication callback failed',
-      message: error instanceof Error ? error.message : 'Unknown error',
+    console.error('Token exchange failed:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+
+    // Return 400 Bad Request for code exchange failures
+    return res.status(400).json({
+      error: 'Token exchange failed',
+      message: errorMessage,
     });
   }
 });
