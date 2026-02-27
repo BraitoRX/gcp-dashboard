@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, memo } from 'react';
+import { useState, useCallback, useMemo, memo } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
@@ -6,8 +6,12 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { GoogleSignInButton } from './components/GoogleSignInButton';
 import { VMTable, VMCard } from './components/VMCard';
 import { MetricCard } from './components/MetricCard';
-import { generateDemoData } from './data/demoData';
-import type { VMInstance } from './data/demoData';
+import { useVMs } from './hooks/useVMs';
+import type { VMInstance as APIVMInstance } from './types/vm';
+import { mapGCPStatusToUI } from './types/vm';
+
+// Demo data imports for UI format compatibility
+import type { VMInstance as UIVMInstance } from './data/demoData';
 
 // Memoized Icons - prevents recreation on every render
 const Icons = {
@@ -16,6 +20,52 @@ const Icons = {
   Ram: memo(() => <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>),
   Cost: memo(() => <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>),
 };
+
+/**
+ * Map API VM to UI VM format
+ * The backend returns simplified VM data without real-time metrics.
+ * We provide sensible defaults for UI compatibility.
+ */
+function mapAPIToUIVM(apiVM: APIVMInstance): UIVMInstance {
+  const uiStatus = mapGCPStatusToUI(apiVM.status);
+  const isRunning = uiStatus === 'running';
+  
+  return {
+    id: apiVM.id,
+    name: apiVM.name,
+    zone: apiVM.zone,
+    status: uiStatus,
+    machineType: apiVM.machineType,
+    ip: apiVM.externalIp || '—',
+    uptime: '—', // Not available from basic Compute API
+    cpu: { 
+      usage: isRunning ? 45 : 0, // Placeholder - real metrics require Cloud Monitoring API
+      cores: 2 // Default - machine type parsing would be needed for actual value
+    },
+    memory: { 
+      used: isRunning ? 4 : 0, // Placeholder
+      total: 8, // Default
+      usage: isRunning ? 50 : 0 // Placeholder
+    },
+    disk: { 
+      read: 0, 
+      write: 0, 
+      total: 100, // Default
+      used: 0 
+    },
+    network: { 
+      sent: isRunning ? 12.5 : 0, // Placeholder
+      received: isRunning ? 34.2 : 0 // Placeholder
+    },
+    cost: isRunning ? 0.05 : 0, // Placeholder hourly cost
+    cpuHistory: isRunning 
+      ? [40, 42, 45, 43, 47, 45, 46, 44, 45, 45, 45, 45] // Placeholder sparkline
+      : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    memoryHistory: isRunning
+      ? [48, 49, 50, 51, 50, 49, 50, 50, 50, 50, 50, 50] // Placeholder sparkline
+      : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  };
+}
 
 // Wrapper component that provides auth context
 function AppWithAuth() {
@@ -29,71 +79,37 @@ function AppWithAuth() {
 function App() {
   const { isAuthenticated, isLoading, error: authError } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [instances, setInstances] = useState<VMInstance[]>(() => generateDemoData());
-  const [selectedInstanceId, setSelectedInstanceId] = useState<string | null>(() => {
-    const initialInstances = generateDemoData();
-    return initialInstances[0]?.id || null;
-  });
-  const [lastUpdated, setLastUpdated] = useState(() => new Date());
   const [isRefreshing, setIsRefreshing] = useState(false);
-
-  // ALL HOOKS MUST BE BEFORE ANY CONDITIONAL RETURNS (React Rules of Hooks)
-  const selectedInstance = useMemo(() =>
-    instances.find(i => i.id === selectedInstanceId) || null,
-    [instances, selectedInstanceId]
+  
+  // Use real VM data from API with auto-refresh polling
+  // TODO: Get projectId from session/project selection context when available
+  const projectId = isAuthenticated ? 'default' : null; // Placeholder - will be replaced when project selection is implemented
+  const { vms: apiVMs, loading: vmsLoading, error: vmsError, lastUpdated, refetch } = useVMs(projectId);
+  
+  // Map API VMs to UI format
+  const instances = useMemo(() => 
+    apiVMs.map(mapAPIToUIVM),
+    [apiVMs]
   );
+  
+  const [selectedInstanceId, setSelectedInstanceId] = useState<string | null>(null);
 
-  // Memoized metrics update function with stable dependencies
-  const simulateMetricsUpdate = useCallback(() => {
-    setInstances(prev => prev.map(instance => {
-      if (instance.status !== 'running') return instance;
-
-      const cpuVariation = Math.floor(Math.random() * 10) - 5;
-      const memoryVariation = Math.floor(Math.random() * 6) - 3;
-
-      const newCpuUsage = Math.max(0, Math.min(100, instance.cpu.usage + cpuVariation));
-      const newMemoryUsage = Math.max(0, Math.min(100, instance.memory.usage + memoryVariation));
-
-      // Use immutable array updates with slice instead of spread
-      const newCpuHistory = instance.cpuHistory.slice(1);
-      newCpuHistory.push(newCpuUsage);
-      
-      const newMemoryHistory = instance.memoryHistory.slice(1);
-      newMemoryHistory.push(newMemoryUsage);
-
-      const newNetworkSent = Math.max(0, instance.network.sent + (Math.random() * 10 - 5));
-      const newNetworkReceived = Math.max(0, instance.network.received + (Math.random() * 20 - 10));
-      const newDiskRead = Math.max(0, instance.disk.read + (Math.random() * 50 - 25));
-      const newDiskWrite = Math.max(0, instance.disk.write + (Math.random() * 30 - 15));
-
-      return {
-        ...instance,
-        cpu: { ...instance.cpu, usage: newCpuUsage },
-        memory: { ...instance.memory, usage: newMemoryUsage },
-        network: { sent: newNetworkSent, received: newNetworkReceived },
-        disk: { ...instance.disk, read: newDiskRead, write: newDiskWrite },
-        cpuHistory: newCpuHistory,
-        memoryHistory: newMemoryHistory,
-      };
-    }));
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      simulateMetricsUpdate();
-      setLastUpdated(new Date());
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [simulateMetricsUpdate]);
+  // Update selected instance when VMs load
+  const selectedInstance = useMemo(() => {
+    if (selectedInstanceId) {
+      const found = instances.find(i => i.id === selectedInstanceId);
+      if (found) return found;
+    }
+    // Auto-select first instance if none selected
+    return instances[0] || null;
+  }, [instances, selectedInstanceId]);
 
   // Memoized handlers
   const handleRefresh = useCallback(() => {
     setIsRefreshing(true);
-    simulateMetricsUpdate();
-    setLastUpdated(new Date());
+    refetch();
     setTimeout(() => setIsRefreshing(false), 500);
-  }, [simulateMetricsUpdate]);
+  }, [refetch]);
 
   const handleMenuToggle = useCallback(() => {
     setIsSidebarOpen(prev => !prev);
@@ -103,14 +119,13 @@ function App() {
     setIsSidebarOpen(false);
   }, []);
 
-  const handleInstanceSelect = useCallback((instance: VMInstance | null) => {
+  const handleInstanceSelect = useCallback((instance: UIVMInstance | null) => {
     setSelectedInstanceId(instance?.id || null);
   }, []);
 
   const handleVMTableSelect = useCallback((id: string) => {
-    const instance = instances.find(i => i.id === id) || null;
-    handleInstanceSelect(instance);
-  }, [instances, handleInstanceSelect]);
+    setSelectedInstanceId(id);
+  }, []);
 
   // Show loading state while checking auth
   if (isLoading) {
@@ -165,11 +180,19 @@ function App() {
 
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header
-          lastUpdated={lastUpdated}
+          lastUpdated={lastUpdated || new Date()}
           onRefresh={handleRefresh}
-          isRefreshing={isRefreshing}
+          isRefreshing={isRefreshing || vmsLoading}
           onMenuToggle={handleMenuToggle}
         />
+        
+        {/* Error Banner */}
+        {vmsError && (
+          <div className="mx-4 mt-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+            {vmsError}
+          </div>
+        )}
+        
         <main className="flex-1 p-4 overflow-x-hidden overflow-y-auto lg:overflow-hidden">
           <Routes>
             <Route path="/" element={
@@ -178,6 +201,7 @@ function App() {
                 selectedInstance={selectedInstance}
                 setSelectedInstance={handleInstanceSelect}
                 onVMTableSelect={handleVMTableSelect}
+                loading={vmsLoading && instances.length === 0}
               />
             } />
             <Route path="/compute" element={<PlaceholderView title="Compute Engine" />} />
@@ -191,18 +215,23 @@ function App() {
   );
 }
 
+// DashboardView props interface
+interface DashboardViewProps {
+  instances: UIVMInstance[];
+  selectedInstance: UIVMInstance | null;
+  setSelectedInstance: (i: UIVMInstance | null) => void;
+  onVMTableSelect: (id: string) => void;
+  loading: boolean;
+}
+
 // Memoized DashboardView to prevent unnecessary re-renders
 const DashboardView = memo(function DashboardView({
   instances,
   selectedInstance,
   setSelectedInstance,
-  onVMTableSelect
-}: {
-  instances: VMInstance[],
-  selectedInstance: VMInstance | null,
-  setSelectedInstance: (i: VMInstance | null) => void,
-  onVMTableSelect: (id: string) => void
-}) {
+  onVMTableSelect,
+  loading
+}: DashboardViewProps) {
   // Memoized expensive calculations - only recalculate when instances change
   const { avgCpu, avgMemory, totalCost, runningCount } = useMemo(() => {
     if (instances.length === 0) {
@@ -235,7 +264,7 @@ const DashboardView = memo(function DashboardView({
   const healthIndex = useMemo(() => 100 - avgCpu, [avgCpu]);
 
   // Memoized VMCard click handler
-  const handleVMCardClick = useCallback((instance: VMInstance) => {
+  const handleVMCardClick = useCallback((instance: UIVMInstance) => {
     setSelectedInstance(instance);
   }, [setSelectedInstance]);
 
@@ -282,25 +311,36 @@ const DashboardView = memo(function DashboardView({
           <div className="text-xs text-gray-400 font-medium">{runningCount} running</div>
         </div>
         <div className="flex-1 overflow-auto p-0">
-          {/* Desktop Table */}
-          <div className="hidden sm:block">
-            <VMTable
-              instances={instances}
-              selectedId={selectedInstance?.id || null}
-              onSelect={onVMTableSelect}
-            />
-          </div>
-          {/* Mobile Cards */}
-          <div className="sm:hidden grid grid-cols-1 gap-4 p-4">
-            {instances.map(instance => (
-              <VMCard
-                key={instance.id}
-                instance={instance}
-                isSelected={selectedInstance?.id === instance.id}
-                onClick={() => handleVMCardClick(instance)}
-              />
-            ))}
-          </div>
+          {loading ? (
+            <div className="flex items-center justify-center h-full">
+              <div className="flex flex-col items-center gap-3">
+                <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+                <p className="text-sm text-gray-500 font-medium">Loading VMs...</p>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Desktop Table */}
+              <div className="hidden sm:block">
+                <VMTable
+                  instances={instances}
+                  selectedId={selectedInstance?.id || null}
+                  onSelect={onVMTableSelect}
+                />
+              </div>
+              {/* Mobile Cards */}
+              <div className="sm:hidden grid grid-cols-1 gap-4 p-4">
+                {instances.map(instance => (
+                  <VMCard
+                    key={instance.id}
+                    instance={instance}
+                    isSelected={selectedInstance?.id === instance.id}
+                    onClick={() => handleVMCardClick(instance)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -324,7 +364,7 @@ const DashboardView = memo(function DashboardView({
 });
 
 // Memoized DetailPanel
-const DetailPanel = memo(function DetailPanel({ instance }: { instance: VMInstance }) {
+const DetailPanel = memo(function DetailPanel({ instance }: { instance: UIVMInstance }) {
   return (
     <div className="flex flex-col h-full">
       <div className="flex justify-between items-start mb-1">
