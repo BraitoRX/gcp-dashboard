@@ -7,6 +7,7 @@
 import { Router } from 'express';
 import crypto from 'crypto';
 import { generateAuthUrl, exchangeCodeForTokens, setCredentials, revokeTokens } from '../config/oauth.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -162,6 +163,28 @@ router.get('/status', (req, res) => {
     authenticated: isAuthenticated,
     hasRefreshToken: !!req.session.tokens?.refresh_token,
     expiryDate: req.session.tokens?.expiry_date || null,
+  });
+});
+
+/**
+ * POST /auth/refresh
+ * Manually refresh access token
+ * 
+ * This endpoint serves two purposes:
+ * 1. Allows manual testing of token refresh
+ * 2. Demonstrates how to use requireAuth middleware
+ * 
+ * The requireAuth middleware automatically refreshes the token
+ * if it's expired or about to expire (within 5-minute buffer).
+ * Refreshed tokens are immediately saved back to the session.
+ */
+router.post('/refresh', requireAuth, (req, res) => {
+  // If we reach here, tokens have been validated/refreshed by middleware
+  // req.validTokens is guaranteed to contain valid tokens
+  res.json({
+    success: true,
+    message: 'Token refreshed successfully',
+    expiryDate: req.validTokens?.expiry_date || null,
   });
 });
 
