@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import authRoutes from './routes/auth.js';
 import projectsRoutes from './routes/projects.js';
+import vmsRoutes from './routes/vms.js';
 
 // Load environment variables
 const __filename = fileURLToPath(import.meta.url);
@@ -45,6 +46,9 @@ app.use('/auth', authRoutes);
 
 // Projects routes
 app.use('/projects', projectsRoutes);
+
+// VMs routes
+app.use('/vms', vmsRoutes);
 
 // Health check endpoint
 app.get('/health', (req, res) => {
