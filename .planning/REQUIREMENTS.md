@@ -22,7 +22,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **VM-03**: User can see VM name, zone, and machine type
 - [x] **VM-04**: User can see VM creation timestamp
 - [x] **VM-05**: User can see VM external IP address
-- [ ] **VM-06**: VM list auto-refreshes every 30 seconds to show current state
+- [x] **VM-06**: VM list auto-refreshes every 30 seconds to show current state
 - [x] **VM-07**: Dashboard handles API errors gracefully (rate limits, permissions)
 
 ### Operations
@@ -81,7 +81,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VM-03 | Phase 3 | Complete |
 | VM-04 | Phase 3 | Complete |
 | VM-05 | Phase 3 | Complete |
-| VM-06 | Phase 3 | Pending |
+| VM-06 | Phase 3 | Complete |
 | VM-07 | Phase 3 | Complete |
 | OPS-01 | Phase 4 | Pending |
 | OPS-02 | Phase 4 | Pending |
