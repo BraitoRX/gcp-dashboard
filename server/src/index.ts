@@ -6,6 +6,7 @@ import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import authRoutes from './routes/auth.js';
+import projectsRoutes from './routes/projects.js';
 
 // Load environment variables
 const __filename = fileURLToPath(import.meta.url);
@@ -41,6 +42,9 @@ app.use(express.urlencoded({ extended: true }));
 
 // Auth routes
 app.use('/auth', authRoutes);
+
+// Projects routes
+app.use('/projects', projectsRoutes);
 
 // Health check endpoint
 app.get('/health', (req, res) => {
